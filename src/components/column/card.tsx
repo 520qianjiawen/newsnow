@@ -210,6 +210,7 @@ function ExtraInfo({ item }: { item: NewsItem }) {
     return (
       <img
         src={url}
+        alt=""
         style={{
           transform: `scale(${scale ?? 1})`,
         }}
