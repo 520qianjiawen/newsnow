@@ -761,5 +761,69 @@
     "color": "emerald",
     "interval": 1800000,
     "title": "财经新闻"
+  },
+  "chwang": {
+    "title": "跨境快讯",
+    "name": "出海网",
+    "type": "realtime",
+    "column": "overseas",
+    "home": "https://www.chwang.com/",
+    "color": "emerald",
+    "interval": 300000
+  },
+  "amz123": {
+    "redirect": "amz123-kx",
+    "name": "AMZ123",
+    "type": "realtime",
+    "column": "overseas",
+    "home": "https://www.amz123.com/kx",
+    "color": "orange",
+    "interval": 300000,
+    "title": "跨境快讯"
+  },
+  "amz123-kx": {
+    "name": "AMZ123",
+    "type": "realtime",
+    "column": "overseas",
+    "home": "https://www.amz123.com/kx",
+    "color": "orange",
+    "interval": 300000,
+    "title": "跨境快讯"
+  },
+  "amz123-zb": {
+    "name": "AMZ123",
+    "type": "hottest",
+    "column": "overseas",
+    "home": "https://www.amz123.com/zb",
+    "color": "orange",
+    "interval": 1800000,
+    "title": "跨境早报"
+  },
+  "baijing": {
+    "title": "热门出海",
+    "name": "白鲸出海",
+    "type": "hottest",
+    "column": "overseas",
+    "home": "https://www.baijingapp.com/newsflashes/",
+    "color": "blue",
+    "interval": 1800000
+  },
+  "googleoverseas": {
+    "title": "出海热点",
+    "name": "Google 出海",
+    "type": "realtime",
+    "column": "overseas",
+    "home": "https://news.google.com/",
+    "color": "indigo",
+    "interval": 1800000
+  },
+  "ecommercenews": {
+    "title": "欧洲电商",
+    "name": "Ecommerce News",
+    "type": "realtime",
+    "column": "overseas",
+    "home": "https://ecommercenews.eu/",
+    "color": "slate",
+    "interval": 3600000
   }
 }

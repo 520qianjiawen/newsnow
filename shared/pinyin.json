@@ -68,5 +68,11 @@
   "finance-indices": "quanqiushichang-gupiaozhishu",
   "finance-forex": "quanqiushichang-huilü",
   "finance-commodities": "quanqiushichang-dazongshangpin",
-  "finance-news": "quanqiushichang-caijingxinwen"
+  "finance-news": "quanqiushichang-caijingxinwen",
+  "chwang": "chuhaiwang-kuajingkuaixun",
+  "amz123-kx": "AMZ123-kuajingkuaixun",
+  "amz123-zb": "AMZ123-kuajingzaobao",
+  "baijing": "baijingchuhai-remenchuhai",
+  "googleoverseas": "Google chuhai-chuhairedian",
+  "ecommercenews": "Ecommerce News-ouzhoudianshang"
 }

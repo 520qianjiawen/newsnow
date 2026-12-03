@@ -8,7 +8,7 @@ import { getters } from "#/getters"
 import type { FeedEntry } from "#/utils/feed"
 import { buildFeedXml, getNewsItemTimestamp, toAbsoluteUrl } from "#/utils/feed"
 
-const feedColumns = ["hottest", "news", "world", "tech", "finance", "coingecko", "realtime"] as const
+const feedColumns = ["hottest", "news", "world", "tech", "finance", "overseas", "coingecko", "realtime"] as const
 type FeedColumnID = (typeof feedColumns)[number]
 
 const defaultColumn: FeedColumnID = "hottest"

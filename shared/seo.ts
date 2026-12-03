@@ -8,7 +8,7 @@ export const DEFAULT_DESCRIPTION = "NewsNow 全球实时热搜新闻排行，汇
 export const OG_IMAGE = `${SITE_ORIGIN}/og-image.png`
 
 /** Column pages that should appear in the sitemap. Home covers hottest/focus. */
-export const sitemapColumnIds = ["realtime", "tech", "news", "world", "finance", "coingecko"] as const satisfies readonly FixedColumnID[]
+export const sitemapColumnIds = ["realtime", "tech", "news", "world", "finance", "overseas", "coingecko"] as const satisfies readonly FixedColumnID[]
 
 export function isFixedColumnId(value: string): value is FixedColumnID {
   return (fixedColumnIds as readonly string[]).includes(value)

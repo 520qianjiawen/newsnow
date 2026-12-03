@@ -22,4 +22,9 @@ it("gives column pages unique titles", () => {
   expect(tech.canonical).toBe(`${SITE_ORIGIN}/c/tech`)
   expect(tech.title).toContain("科技")
   expect(tech.title).not.toBe(getColumnSeo("hottest").title)
+
+  const overseas = getColumnSeo("overseas")
+  expect(isFixedColumnId("overseas")).toBe(true)
+  expect(overseas.canonical).toBe(`${SITE_ORIGIN}/c/overseas`)
+  expect(overseas.title).toContain("出海")
 })

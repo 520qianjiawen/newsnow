@@ -485,8 +485,8 @@ button:disabled {
   }
 
   .mobile-navigation .main-navigation__link {
-    padding: 0.38rem 0.36rem;
-    font-size: 0.7rem;
+    padding: 0.38rem 0.28rem;
+    font-size: 0.68rem;
   }
 
   .mobile-navigation .main-navigation::-webkit-scrollbar {

@@ -635,6 +635,62 @@ export const originSources = {
       },
     },
   },
+  "chwang": {
+    name: "出海网",
+    title: "跨境快讯",
+    column: "overseas",
+    color: "emerald",
+    type: "realtime",
+    interval: Time.Fast,
+    home: "https://www.chwang.com/",
+  },
+  "amz123": {
+    name: "AMZ123",
+    column: "overseas",
+    color: "orange",
+    home: "https://www.amz123.com/kx",
+    sub: {
+      kx: {
+        title: "跨境快讯",
+        type: "realtime",
+        interval: Time.Fast,
+        home: "https://www.amz123.com/kx",
+      },
+      zb: {
+        title: "跨境早报",
+        type: "hottest",
+        interval: Time.Common,
+        home: "https://www.amz123.com/zb",
+      },
+    },
+  },
+  "baijing": {
+    name: "白鲸出海",
+    title: "热门出海",
+    column: "overseas",
+    color: "blue",
+    type: "hottest",
+    interval: Time.Common,
+    home: "https://www.baijingapp.com/newsflashes/",
+  },
+  "googleoverseas": {
+    name: "Google 出海",
+    title: "出海热点",
+    column: "overseas",
+    color: "indigo",
+    type: "realtime",
+    interval: Time.Common,
+    home: "https://news.google.com/",
+  },
+  "ecommercenews": {
+    name: "Ecommerce News",
+    title: "欧洲电商",
+    column: "overseas",
+    color: "slate",
+    type: "realtime",
+    interval: Time.Slow,
+    home: "https://ecommercenews.eu/",
+  },
 } as const satisfies Record<string, OriginSource>
 
 export function genSources() {

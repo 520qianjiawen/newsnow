@@ -30,9 +30,12 @@ export const columns = {
   coingecko: {
     zh: "加密货币",
   },
+  overseas: {
+    zh: "出海",
+  },
 } as const
 
-export const fixedColumnIds = ["focus", "hottest", "realtime", "tech", "news", "world", "finance", "coingecko"] as const satisfies Partial<ColumnID>[]
+export const fixedColumnIds = ["focus", "hottest", "realtime", "tech", "news", "world", "finance", "overseas", "coingecko"] as const satisfies Partial<ColumnID>[]
 export const hiddenColumns = Object.keys(columns).filter(id => !fixedColumnIds.includes(id as any)) as HiddenColumnID[]
 const financePreferredIds: SourceID[] = ["finance-indices", "longbridge-us", "xueqiu-hotstock", "jin10"]
 const financeLastIds: SourceID[] = ["finance-forex", "finance-commodities"]
@@ -47,8 +50,8 @@ const techAfterAnchorIds: SourceID[] = ["mydrivers", "sspai", "juejin"]
 const techGithubId: SourceID = "github-trending-today"
 const techAfterGithubIds: SourceID[] = ["x"]
 const techExcludedIds: SourceID[] = ["36kr-renqi"]
-const hottestExcludedIds: SourceID[] = ["producthunt", "hackernews", "steam", "freebuf"]
-const realtimeExcludedIds: SourceID[] = ["pcbeta-windows11"]
+const hottestExcludedIds: SourceID[] = ["producthunt", "hackernews", "steam", "freebuf", "amz123-zb", "baijing"]
+const realtimeExcludedIds: SourceID[] = ["pcbeta-windows11", "chwang", "amz123-kx", "googleoverseas", "ecommercenews"]
 const coingeckoExcludedIds: SourceID[] = ["polymarket"]
 const newsPreferredIds: SourceID[] = ["tencent-hot"]
 const newsAnchorId: SourceID = "toutiao"
