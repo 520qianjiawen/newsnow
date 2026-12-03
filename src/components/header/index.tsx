@@ -12,8 +12,11 @@ function GoTop() {
   return (
     <button
       type="button"
-      title="Go To Top"
-      className={$("i-ph:arrow-fat-up-duotone", ok ? "op-50 btn" : "op-0")}
+      title="回到顶部"
+      aria-label="回到顶部"
+      aria-hidden={!ok}
+      tabIndex={ok ? 0 : -1}
+      className={$("i-ph:arrow-fat-up-duotone transition-opacity duration-200", ok ? "op-65 hover:op-100 btn" : "op-0 pointer-events-none")}
       onClick={goToTop}
     />
   )

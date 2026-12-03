@@ -35,13 +35,17 @@ export function useEntireQuery(items: SourceID[]) {
         const s = [] as SourceID[]
         res.forEach((v) => {
           const id = v.id
-          if (!cacheSources.has(id) || cacheSources.get(id)!.updatedTime < v.updatedTime) {
-            s.push(id)
+          if (!cacheSources.has(id) || toTimestamp(cacheSources.get(id)!.updatedTime) < toTimestamp(v.updatedTime)) {
             cacheSources.set(id, v)
+            if (isFreshCache(v.updatedTime)) {
+              s.push(id)
+            }
           }
         })
         // update now
-        update(...s)
+        if (s.length) {
+          update(...s)
+        }
 
         return res
       }

@@ -15,6 +15,9 @@ const enableLoginAtom = atomWithStorage<{
 enableLoginAtom.onMount = (set) => {
   myFetch("/enable-login").then((r) => {
     set(r)
+    if (!r?.enable) {
+      localStorage.removeItem("jwt")
+    }
   }).catch((e) => {
     if (e.statusCode === 506) {
       set({ enable: false })

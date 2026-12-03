@@ -532,6 +532,7 @@
     "column": "china",
     "home": "https://movie.douban.com",
     "color": "green",
+    "interval": 86400000,
     "title": "热门电影"
   },
   "douban-movie": {
@@ -540,6 +541,7 @@
     "column": "china",
     "home": "https://movie.douban.com",
     "color": "green",
+    "interval": 86400000,
     "title": "热门电影"
   },
   "douban-tv": {
@@ -548,6 +550,7 @@
     "column": "china",
     "home": "https://movie.douban.com/tv",
     "color": "green",
+    "interval": 86400000,
     "title": "热门剧集"
   },
   "steam": {

@@ -10,6 +10,7 @@ const Time = {
   Default: Interval, // 10min
   Common: 30 * 60 * 1000,
   Slow: 60 * 60 * 1000,
+  Day: 24 * 60 * 60 * 1000,
 }
 
 export const originSources = {

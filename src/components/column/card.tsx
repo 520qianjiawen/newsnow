@@ -64,9 +64,12 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
         if (jwt) headers.Authorization = `Bearer ${jwt}`
         refetchSources.delete(id)
       } else if (cacheSources.has(id)) {
-        // wait animation
-        await delay(200)
-        return cacheSources.get(id)
+        const cached = cacheSources.get(id)!
+        if (isFreshCache(cached.updatedTime)) {
+          // wait animation
+          await delay(200)
+          return cached
+        }
       }
 
       const response: SourceResponse = await myFetch(url, {
@@ -94,7 +97,7 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
       cacheSources.set(id, response)
       return response
     },
-    placeholderData: prev => prev,
+    placeholderData: prev => prev ?? cacheSources.get(id),
     staleTime: Infinity,
     refetchOnMount: false,
     refetchOnReconnect: false,
@@ -118,7 +121,7 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
         />
         <div className="news-card__meta">
           <span
-            className="news-card__source text-xl font-bold"
+            className="news-card__source text-lg font-bold"
             title={sources[id].desc}
           >
             {sources[id].name}

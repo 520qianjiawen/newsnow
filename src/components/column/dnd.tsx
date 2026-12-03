@@ -57,7 +57,7 @@ export function Dnd() {
           className="grid w-full gap-6"
           ref={parent}
           style={{
-            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fill, minmax(310px, 1fr))",
           }}
           initial="hidden"
           animate="visible"
@@ -148,7 +148,7 @@ function CardOverlay({ id, index }: { id: SourceID, index: number }) {
           }}
         />
         <div className="news-card__meta">
-          <span className="news-card__source text-xl font-bold">
+          <span className="news-card__source text-lg font-bold">
             {sources[id].name}
           </span>
           <div className="news-card__subline">

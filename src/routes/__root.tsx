@@ -8,6 +8,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import type { QueryClient } from "@tanstack/react-query"
 import { isMobile } from "react-device-detect"
 import { Header } from "~/components/header"
+import { goToTopAtom } from "~/atoms"
 
 const Footer = React.lazy(() => import("~/components/footer").then(mod => ({ default: mod.Footer })))
 const Toast = React.lazy(() => import("~/components/common/toast").then(mod => ({ default: mod.Toast })))
@@ -40,6 +41,48 @@ function RootComponent() {
   useOnReload()
   useSync()
   usePWA()
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const setGoToTop = useSetAtom(goToTopAtom)
+
+  useEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el) return
+
+    let frameId: number | null = null
+    let lastOk = el.scrollTop > 100
+    const scrollToTop = () => el.scrollTo({ top: 0, behavior: "smooth" })
+
+    setGoToTop({
+      ok: lastOk,
+      el,
+      fn: scrollToTop,
+    })
+
+    const onScroll = () => {
+      if (frameId !== null) return
+      frameId = window.requestAnimationFrame(() => {
+        frameId = null
+        const ok = el.scrollTop > 100
+        if (ok !== lastOk) {
+          lastOk = ok
+          setGoToTop({
+            ok,
+            el,
+            fn: scrollToTop,
+          })
+        }
+      })
+    }
+
+    el.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      el.removeEventListener("scroll", onScroll)
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId)
+      }
+    }
+  }, [setGoToTop])
+
   return (
     <>
       {/*
@@ -49,6 +92,7 @@ function RootComponent() {
        * Google Auto Ads can insert advertisements automatically when enabled.
        */}
       <div
+        ref={scrollContainerRef}
         className={$([
           !isMobile && "px-4",
           "h-full overflow-x-hidden overflow-y-auto",

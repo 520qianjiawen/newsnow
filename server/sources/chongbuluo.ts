@@ -8,11 +8,13 @@ const hot = defineSource(async () => {
   const news: NewsItem[] = []
 
   $(".bmw table tr").each((_, elem) => {
-    const xst = $(elem).find(".common .xst").text()
+    const xst = $(elem).find(".common .xst").text().trim()
     const url = $(elem).find(".common a").attr("href")
+    if (!xst || !url) return
+    const fullUrl = new URL(url, baseUrl).toString()
     news.push({
-      id: baseUrl + url,
-      url: baseUrl + url,
+      id: fullUrl,
+      url: fullUrl,
       title: xst,
       extra: {
         hover: xst,
@@ -20,6 +22,7 @@ const hot = defineSource(async () => {
     })
   })
 
+  if (!news.length) throw new Error("Cannot fetch chongbuluo hot")
   return news
 })
 
