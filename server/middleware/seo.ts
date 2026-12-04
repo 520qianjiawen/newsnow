@@ -45,4 +45,11 @@ export default defineEventHandler(async (event) => {
     setResponseHeader(event, "cache-control", "public, max-age=300")
     return await buildColumnHtml("hottest")
   }
+
+  if (crawler && !pathname.includes(".") && !["/api", "/oauth", "/s"].some(p => pathname === p || pathname.startsWith(`${p}/`))) {
+    setResponseStatus(event, 404)
+    setResponseHeader(event, "content-type", "text/html; charset=utf-8")
+    setResponseHeader(event, "cache-control", "public, max-age=300")
+    return buildNotFoundHtml()
+  }
 })
