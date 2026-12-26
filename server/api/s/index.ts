@@ -14,7 +14,12 @@ export default defineEventHandler(async (event): Promise<SourceResponse> => {
     if (isValid(id)) {
       const redirectID = sources?.[id]?.redirect
       if (redirectID) id = redirectID
-      if (isValid(id)) throw new Error("Invalid source id")
+      if (isValid(id)) {
+        throw createError({
+          statusCode: 400,
+          message: "Invalid source id",
+        })
+      }
     }
 
     const cacheTable = await getCacheTable()
@@ -23,7 +28,7 @@ export default defineEventHandler(async (event): Promise<SourceResponse> => {
     let cache: CacheInfo | undefined
     if (cacheTable) {
       cache = await cacheTable.get(id)
-      if (cache) {
+      if (cache?.items.length) {
       // if (cache) {
         // interval 刷新间隔，对于缓存失效也要执行的。本质上表示本来内容更新就很慢，这个间隔内可能内容压根不会更新。
         // 默认 10 分钟，是低于 TTL 的，但部分 Source 的更新间隔会超过 TTL，甚至有的一天更新一次。
@@ -58,7 +63,18 @@ export default defineEventHandler(async (event): Promise<SourceResponse> => {
 
     try {
       const newData = (await getters[id]()).slice(0, 30)
-      if (cacheTable && newData.length) {
+      if (!newData.length) {
+        if (cache?.items.length) {
+          return {
+            status: "cache",
+            id,
+            updatedTime: cache.updated,
+            items: cache.items,
+          }
+        }
+        throw new Error(`Empty response from source ${id}`)
+      }
+      if (cacheTable) {
         if (event.context.waitUntil) event.context.waitUntil(cacheTable.set(id, newData))
         else await cacheTable.set(id, newData)
       }
@@ -70,7 +86,7 @@ export default defineEventHandler(async (event): Promise<SourceResponse> => {
         items: newData,
       }
     } catch (e) {
-      if (cache!) {
+      if (cache?.items.length) {
         return {
           status: "cache",
           id,
@@ -82,6 +98,10 @@ export default defineEventHandler(async (event): Promise<SourceResponse> => {
       }
     }
   } catch (e: any) {
+    if (e?.statusCode && e.statusCode >= 400 && e.statusCode < 500) {
+      logger.warn(`Bad request on /api/s: ${e.message}`)
+      throw e
+    }
     logger.error(e)
     throw createError({
       statusCode: 500,

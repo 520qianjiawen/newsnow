@@ -27,10 +27,12 @@ export function Column({ id }: { id: FixedColumnID }) {
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
         <meta property="og:image" content={OG_IMAGE} />
+        <meta property="og:image:alt" content={pageTitle} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
         <meta name="twitter:image" content={OG_IMAGE} />
+        <meta name="twitter:image:alt" content={pageTitle} />
       </Helmet>
 
       {/* 这是一个为 SEO 准备的视觉隐藏的 H1 标签 */}

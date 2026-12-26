@@ -19,7 +19,35 @@ export const Route = createRootRouteWithContext<{
 }>()({
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
+  errorComponent: ErrorComponent,
 })
+
+function ErrorComponent({ error, reset }: { error: Error, reset?: () => void }) {
+  useEffect(() => {
+    console.error("Route error:", error)
+  }, [error])
+
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
+      <h1 className="text-2xl font-bold">页面加载出现异常</h1>
+      <p className="text-sm op-70">请尝试刷新页面或稍后再试。</p>
+      <div className="flex items-center gap-3">
+        {reset && (
+          <button
+            type="button"
+            onClick={reset}
+            className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          >
+            重试
+          </button>
+        )}
+        <Link to="/" className="color-primary-6 hover:underline text-sm">
+          返回首页
+        </Link>
+      </div>
+    </div>
+  )
+}
 
 function NotFoundComponent() {
   return (
@@ -91,6 +119,12 @@ function RootComponent() {
        * the xl breakpoint the sidebars are hidden. These sidebars are left empty so that
        * Google Auto Ads can insert advertisements automatically when enabled.
        */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-neutral-900 focus:shadow-lg dark:focus:bg-neutral-900 dark:focus:text-white"
+      >
+        跳转到主要内容
+      </a>
       <div
         ref={scrollContainerRef}
         className={$([
@@ -110,6 +144,8 @@ function RootComponent() {
           <Header />
         </header>
         <main
+          id="main-content"
+          tabIndex={-1}
           className={$([
             "mt-2",
             "min-h-[calc(100vh-180px)]",

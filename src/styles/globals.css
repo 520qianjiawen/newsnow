@@ -59,9 +59,54 @@ button:disabled {
 /* https://github.com/KingSora/OverlayScrollbars/blob/master/packages/overlayscrollbars/src/styles/themes.scss */
 /* Removed OverlayScrollbars theme overrides as we are now using native scrolling */
 
-*, a, button {
-  cursor: default;
+a[href],
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button,
+nav,
+.news-card__header,
+.market-ticker {
+  -webkit-user-select: none;
   user-select: none;
+}
+
+.news-card__title {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid rgba(220, 38, 38, 0.72);
+  outline-offset: 2px;
+}
+
+.trend-up {
+  color: rgb(220, 38, 38);
+}
+
+.dark .trend-up {
+  color: rgb(248, 113, 113);
+}
+
+/* Darkened for WCAG AA >= 4.5:1 contrast on light surfaces */
+.trend-down {
+  color: rgb(4, 120, 87);
+}
+
+.dark .trend-down {
+  color: rgb(52, 211, 153);
+}
+
+.trend-flat {
+  color: rgb(82, 82, 91);
+}
+
+.dark .trend-flat {
+  color: rgb(161, 161, 170);
 }
 
 #dropdown-menu li {
@@ -170,7 +215,6 @@ button:disabled {
     linear-gradient(120deg, rgba(59, 130, 246, 0.1), transparent 46%),
     rgba(255, 255, 255, 0.45);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56);
-  pointer-events: none;
 }
 
 .market-ticker::after {
@@ -729,14 +773,10 @@ button:disabled {
   }
 }
 
-/* GPU加速与性能优化 */
+/* 卡片布局隔离，避免 30+ 卡片同时强制创建 GPU 合成层 */
 .news-card,
 .news-card__header,
 .news-card__panel {
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  perspective: 1000px;
-  will-change: transform;
   contain: layout style;
 }
 
@@ -802,39 +842,30 @@ button:disabled {
 /* 优化过渡性能 */
 .news-card__item,
 .news-card__tool {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  transform: translateZ(0);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* 减少动画对滚动的影响 */
 @media (prefers-reduced-motion: reduce) {
   .news-card__item,
   .news-card__tool,
-  .news-card__rank {
-    transition: none;
+  .news-card__rank,
+  .market-ticker__track {
+    transition: none !important;
+  }
+
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
   }
 }
 
 /* 滚动容器GPU加速 */
 .scrollbar-hidden {
-  transform: translateZ(0);
-  backface-visibility: hidden;
   contain: layout;
-  will-change: transform;
 }
 
-/* 优化滚动条渲染 */
-.os-scrollbar {
-  transform: translateZ(0);
-}
-
-/* 提升卡片内滚动性能 */
-.news-card__panel {
-  transform-style: preserve-3d;
-}
-
-/* 减少重绘区域 */
-.news-card__item,
-.news-card__tool {
-  contain: content;
+/* 保持卡片列表项可溢出显示排名变动角标 */
+.news-card__item {
+  overflow: visible;
 }

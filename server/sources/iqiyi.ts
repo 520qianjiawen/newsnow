@@ -42,9 +42,16 @@ const hotRankList = defineSource(async () => {
           + "&device=14a4b5ba98e790dce6dc07482447cf48&from=webapp" // 这里的device这个参数是必须的，没有的话会直接查询报错
   const resp = await myFetch<WapResp>(url, {
     headers: { Referer: "https://www.iqiyi.com" },
+    timeout: 7000,
+    retry: 1,
   })
 
-  return resp?.items[0]?.video[0]?.data.map((item) => {
+  const rawItems = resp?.items?.[0]?.video?.[0]?.data
+  if (!Array.isArray(rawItems) || !rawItems.length) {
+    throw new Error("Cannot fetch iqiyi hot ranklist")
+  }
+
+  return rawItems.map((item) => {
     return {
       id: item.entity_id,
       title: item.title,

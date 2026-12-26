@@ -9,11 +9,13 @@ export interface RSSInfo {
   items: RSSItem[]
 }
 export interface RSSItem {
+  id?: string
   title: string
   description: string
   link: string
   created?: string
   source?: string
+  category?: string | { $text?: string } | Array<string | { $text?: string }>
 }
 
 export interface CacheInfo {

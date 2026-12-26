@@ -101,11 +101,11 @@ function DndWrapper({ items, setItems, children }: PropsWithChildren<{
   setItems: (items: SourceID[]) => void
 }>) {
   const onDropTargetChange = useCallback(({ location, source }: BaseEventPayload<ElementDragType>) => {
-    const traget = location.current.dropTargets[0]
-    if (!traget?.data || !source?.data) return
-    const closestEdgeOfTarget = extractClosestEdge(traget.data)
+    const target = location.current.dropTargets[0]
+    if (!target?.data || !source?.data) return
+    const closestEdgeOfTarget = extractClosestEdge(target.data)
     const fromIndex = items.indexOf(source.data.id as SourceID)
-    const toIndex = items.indexOf(traget.data.id as SourceID)
+    const toIndex = items.indexOf(target.data.id as SourceID)
     if (fromIndex === toIndex || fromIndex === -1 || toIndex === -1) return
     const update = reorderWithEdge({
       list: items,
@@ -162,8 +162,8 @@ function CardOverlay({ id, index }: { id: SourceID, index: number }) {
             </span>
           )}
           <div className="news-card__toolbar flex text-lg">
-            <button
-              type="button"
+            <span
+              aria-hidden="true"
               className={$("news-card__tool i-ph:dots-six-vertical-duotone", "cursor-grabbing")}
             />
           </div>

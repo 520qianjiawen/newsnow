@@ -28,14 +28,41 @@ describe("getNewsItemTimestamp", () => {
       },
     } satisfies NewsItem
 
-    expect(getNewsItemTimestamp(item, 123)).toBe(Date.parse("2026-03-12T09:00:00Z"))
-    expect(getNewsItemTimestamp({ ...item, extra: undefined }, 123)).toBe(123)
+    const refNow = Date.parse("2026-03-12T10:00:00Z")
+    expect(getNewsItemTimestamp(item, 123, refNow)).toBe(Date.parse("2026-03-12T09:00:00Z"))
+    expect(getNewsItemTimestamp({ ...item, extra: undefined }, 123, refNow)).toBe(123)
+  })
+
+  it("interprets naive datetime strings as Asia/Shanghai and rejects far-future timestamps", () => {
+    const refNow = Date.parse("2026-12-26T11:45:00Z")
+    const naiveItem = {
+      id: "2",
+      title: "Naive CST",
+      url: "https://example.com/cst",
+      extra: { date: "2026-12-26 14:00:01" },
+    } satisfies NewsItem
+
+    expect(getNewsItemTimestamp(naiveItem, 123, refNow)).toBe(Date.parse("2026-12-26T06:00:01Z"))
+    expect(getNewsItemTimestamp({ ...naiveItem, extra: { date: "2026/12/26 14:00" } }, 123, refNow)).toBe(Date.parse("2026-12-26T06:00:00Z"))
+    expect(getNewsItemTimestamp({ ...naiveItem, extra: { date: "2026-12-26T10:00:00Z" } }, 123, refNow)).toBe(Date.parse("2026-12-26T10:00:00Z"))
+    expect(getNewsItemTimestamp({ ...naiveItem, extra: { date: "2026-02-31 12:00:00" } }, 789, refNow)).toBe(789)
+    expect(getNewsItemTimestamp({ ...naiveItem, extra: { date: 1766749691 } }, 789, refNow)).toBe(1766749691000)
+
+    const futureItem = {
+      id: "3",
+      title: "Future",
+      url: "https://example.com/future",
+      pubDate: "2026-12-27T12:00:00Z",
+    } satisfies NewsItem
+
+    expect(getNewsItemTimestamp(futureItem, 456, refNow)).toBe(456)
   })
 })
 
 describe("feed xml helpers", () => {
-  it("resolves relative links against the current origin", () => {
+  it("resolves relative links against the current origin and rejects unsafe schemes", () => {
     expect(toAbsoluteUrl("/feed.xml", "https://news.neutemu.com/")).toBe("https://news.neutemu.com/feed.xml")
+    expect(toAbsoluteUrl("javascript:alert(1)", "https://news.neutemu.com/")).toBe("https://news.neutemu.com/")
   })
 
   it("escapes xml-sensitive fields in the generated feed", () => {

@@ -3,7 +3,7 @@ import type { Color } from "@shared/types"
 
 type CardVars = CSSProperties & Record<`--${string}`, string>
 
-const accentRGBByColor: Record<Color, string> = {
+const accentRGBByColor: Partial<Record<Color, string>> = {
   primary: "239, 68, 68",
   red: "239, 68, 68",
   blue: "59, 130, 246",
@@ -49,7 +49,7 @@ const variants = [
 ]
 
 export function getCardTheme(color: Color, index: number): CardVars {
-  const accentRGB = accentRGBByColor[color] ?? accentRGBByColor.primary
+  const accentRGB = accentRGBByColor[color] ?? "239, 68, 68"
   const variant = variants[index % variants.length]
   const emphasis = index === 0 ? 0.12 : index < 4 ? 0.08 : index < 8 ? 0.04 : 0
 

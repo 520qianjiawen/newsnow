@@ -1,4 +1,6 @@
+import { load } from "cheerio"
 import type { NewsItem } from "@shared/types"
+import { parseTimestamp } from "#/utils/feed"
 
 interface ChwangNewsItem {
   title: string
@@ -19,21 +21,29 @@ interface ChwangResponse {
 
 function cleanDescription(html?: string) {
   if (!html) return undefined
-  const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+  const text = load(html).text().replace(/\s+/g, " ").trim()
   return text || undefined
 }
 
 function resolvePublishTime(item: ChwangNewsItem) {
-  if (item.publishTime && Number.isFinite(item.publishTime)) return item.publishTime
-  if (item.time) {
-    const parsed = Date.parse(item.time.replace(/-/g, "/"))
-    if (Number.isFinite(parsed)) return parsed
-  }
-  return undefined
+  return parseTimestamp(item.publishTime, "+08:00") ?? parseTimestamp(item.time, "+08:00")
+}
+
+async function fetchChwang(day: number, retry: number) {
+  return await myFetch<ChwangResponse>(`https://fetch.chwang.com/news?day=${day}`, {
+    timeout: 6000,
+    retry,
+  })
 }
 
 export default defineSource(async () => {
-  const res = await myFetch<ChwangResponse>("https://fetch.chwang.com/news?day=3")
+  let res: ChwangResponse
+  try {
+    res = await fetchChwang(3, 0)
+  } catch {
+    // Fall back to a smaller payload when the 3-day query times out upstream.
+    res = await fetchChwang(1, 1)
+  }
   const groups = Array.isArray(res?.data) ? res.data : []
   const seen = new Set<string>()
   const items: NewsItem[] = []

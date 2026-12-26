@@ -88,7 +88,7 @@ export function SearchBar() {
       <div className="md:flex pt-2">
         <OverlayScrollbar defer className="overflow-y-auto md:min-w-275px">
           <Command.List>
-            <Command.Empty> 没有找到，可以前往 Github 提 issue </Command.Empty>
+            <Command.Empty>没有找到匹配的新闻源，试试换个关键词。</Command.Empty>
             {
               sourceItems.map(({ column, sources }) => (
                 <Command.Group heading={column} key={column}>
@@ -102,7 +102,7 @@ export function SearchBar() {
           </Command.List>
         </OverlayScrollbar>
         <div className="flex-1 pt-2 px-4 min-w-350px max-md:hidden">
-          <CardWrapper id={value} />
+          <CardWrapper key={value} id={value} index={0} />
         </div>
       </div>
     </Command.Dialog>

@@ -30,6 +30,14 @@ const forexLabels = {
   "finance-forex-eurcny": "欧元 / 人民币",
 }
 
+function getTrendClass(prefix?: string) {
+  if (!prefix) return "trend-flat"
+  const numeric = Number.parseFloat(prefix.replace(/[%+,]/g, ""))
+  if (!Number.isFinite(numeric) || numeric === 0) return "trend-flat"
+  // Match Chinese market convention (red = up, green = down) and DiffNumber semantics.
+  return numeric > 0 ? "trend-up" : "trend-down"
+}
+
 function TickerItem({
   item,
   label,
@@ -37,12 +45,11 @@ function TickerItem({
   item: SourceResponse["items"][number]
   label?: string
 }) {
-  const isUp = item.extra?.prefix?.startsWith("+")
   return (
     <div className="market-ticker__item">
       <span className="market-ticker__name">{label || item.title}</span>
       <span className="market-ticker__price">{item.extra?.info}</span>
-      <span className={$("market-ticker__change", isUp ? "text-green" : "text-red")}>
+      <span className={$("market-ticker__change", getTrendClass(item.extra?.prefix))}>
         {item.extra?.prefix}
       </span>
     </div>
@@ -101,14 +108,24 @@ export function Ticker({
   }, [items])
   const [idx, setIdx] = useState(0)
   const [animate, setAnimate] = useState(true)
+  const [paused, setPaused] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
 
   useEffect(() => {
-    if (!shouldRoll) return
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    setReducedMotion(mq.matches)
+    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+
+  useEffect(() => {
+    if (!shouldRoll || paused || reducedMotion) return
     const timer = setInterval(() => {
       setIdx(prev => prev + 1)
     }, 3200)
     return () => clearInterval(timer)
-  }, [shouldRoll])
+  }, [shouldRoll, paused, reducedMotion])
 
   useEffect(() => {
     setIdx(0)
@@ -133,13 +150,17 @@ export function Ticker({
     <section
       className={$("market-ticker", `market-ticker--${tone}`)}
       aria-label={`${label}实时行情`}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
     >
       <div className="market-ticker__heading">
         <i className={$(icon, "market-ticker__icon")} aria-hidden="true" />
         <span>{label}</span>
         <span className="market-ticker__live">实时</span>
       </div>
-      <div className="market-ticker__viewport" aria-live="polite">
+      <div className="market-ticker__viewport">
         {isPending
           ? (
               <div className="market-ticker__state">
@@ -154,7 +175,7 @@ export function Ticker({
                   className="market-ticker__track"
                   style={{
                     transform: `translateY(-${(shouldRoll ? idx : 0) * rowHeight}px)`,
-                    transition: shouldRoll && animate ? "transform 500ms" : "none",
+                    transition: shouldRoll && animate && !reducedMotion ? "transform 500ms" : "none",
                   }}
                 >
                   {rollingItems.map(({ key, item }) => (

@@ -23,7 +23,7 @@ function parseLatestSnapshot($: cheerio.CheerioAPI) {
 
   for (const card of cards) {
     const news: NewsItem[] = []
-    $(card).find("a.trend-link").each((_, el) => {
+    $(card).find("a.trend-link, ol.trend-card__list a").each((_, el) => {
       const $el = $(el)
       const title = $el.text().replace(/\s+/g, " ").trim()
       if (!title) return
@@ -47,6 +47,8 @@ export default defineSource(async () => {
       Accept: "text/html,application/xhtml+xml",
       Referer: TRENDS_URL,
     },
+    timeout: 7000,
+    retry: 1,
   })
   const news = parseLatestSnapshot(cheerio.load(html))
   if (!news.length) throw new Error("Cannot fetch X trends")

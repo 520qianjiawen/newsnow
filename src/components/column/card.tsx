@@ -52,19 +52,19 @@ export const CardWrapper = forwardRef<HTMLElement, ItemsProps>(({ id, index, isD
 
 function NewsCard({ id, setHandleRef }: NewsCardProps) {
   const { refresh } = useRefetch()
-  const { data, isFetching, isError } = useQuery({
+  const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ["source", id],
     queryFn: async ({ queryKey }) => {
-      const id = queryKey[1] as SourceID
-      let url = `/s?id=${id}`
+      const sourceId = queryKey[1] as SourceID
+      let url = `/s?id=${sourceId}`
       const headers: Record<string, any> = {}
-      if (refetchSources.has(id)) {
-        url = `/s?id=${id}&latest`
+      if (refetchSources.has(sourceId)) {
+        url = `/s?id=${sourceId}&latest`
         const jwt = safeParseString(localStorage.getItem("jwt"))
         if (jwt) headers.Authorization = `Bearer ${jwt}`
-        refetchSources.delete(id)
-      } else if (cacheSources.has(id)) {
-        const cached = cacheSources.get(id)!
+        refetchSources.delete(sourceId)
+      } else if (cacheSources.has(sourceId)) {
+        const cached = cacheSources.get(sourceId)!
         if (isFreshCache(cached.updatedTime)) {
           // wait animation
           await delay(200)
@@ -72,32 +72,37 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
         }
       }
 
-      const response: SourceResponse = await myFetch(url, {
+      const rawResponse: SourceResponse = await myFetch(url, {
         headers,
       })
 
-      function diff() {
-        try {
-          if (response.items && sources[id].type === "hottest" && cacheSources.has(id)) {
-            response.items.forEach((item, i) => {
-              const o = cacheSources.get(id)!.items.findIndex(k => k.id === item.id)
-              item.extra = {
-                ...item?.extra,
-                diff: o === -1 ? undefined : o - i,
-              }
-            })
-          }
-        } catch (e) {
-          console.error(e)
-        }
+      const previous = cacheSources.get(sourceId)
+      const items = (rawResponse.items && sources[sourceId].type === "hottest" && previous?.items?.length)
+        ? rawResponse.items.map((item, i) => {
+            const oldIndex = previous.items.findIndex(k => k.id === item.id)
+            return {
+              ...item,
+              extra: {
+                ...item.extra,
+                diff: oldIndex === -1 ? undefined : oldIndex - i,
+              },
+            }
+          })
+        : rawResponse.items
+
+      const response: SourceResponse = {
+        ...rawResponse,
+        items,
       }
 
-      diff()
-
-      cacheSources.set(id, response)
+      cacheSources.set(sourceId, response)
       return response
     },
-    placeholderData: prev => prev ?? cacheSources.get(id),
+    placeholderData: (prev) => {
+      if (prev?.id === id && prev.items?.length) return prev
+      const cached = cacheSources.get(id)
+      return cached?.items?.length ? cached : undefined
+    },
     staleTime: Infinity,
     refetchOnMount: false,
     refetchOnReconnect: false,
@@ -106,6 +111,9 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
   })
 
   const { isFocused, toggleFocus } = useFocusWith(id)
+  const source = sources[id]
+  const sourceFullName = source.title ? `${source.name} ${source.title}` : source.name
+  const hasItems = Boolean(data?.items?.length)
 
   return (
     <>
@@ -113,8 +121,10 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
         <a
           className="news-card__brand rounded-full bg-cover"
           target="_blank"
-          href={sources[id].home}
-          title={sources[id].desc}
+          rel="noopener noreferrer"
+          href={source.home}
+          title={source.desc || sourceFullName}
+          aria-label={`访问 ${sourceFullName}`}
           style={{
             backgroundImage: `url(/icons/${id.split("-")[0]}.png)`,
           }}
@@ -122,24 +132,34 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
         <div className="news-card__meta">
           <span
             className="news-card__source text-lg font-bold"
-            title={sources[id].desc}
+            title={source.desc || sourceFullName}
           >
-            {sources[id].name}
+            {source.name}
           </span>
           <div className="news-card__subline">
-            <span className="news-card__updated text-xs op-70"><UpdatedTime isError={isError} updatedTime={data?.updatedTime} /></span>
+            <span className="news-card__updated text-xs op-70">
+              <UpdatedTime isError={isError} status={data?.status} updatedTime={data?.updatedTime} />
+            </span>
           </div>
         </div>
         <div className="news-card__actions">
-          {sources[id]?.title && <span className="news-card__badge">{sources[id].title}</span>}
+          {source.title && <span className="news-card__badge">{source.title}</span>}
           <div className="news-card__toolbar flex text-lg">
             <button
               type="button"
-              className={$("news-card__tool btn i-ph:arrow-counter-clockwise-duotone", isFetching && "animate-spin i-ph:circle-dashed-duotone")}
-              onClick={() => refresh(id)}
+              title={`刷新 ${sourceFullName}`}
+              aria-label={`刷新 ${sourceFullName}`}
+              aria-disabled={isFetching}
+              className={$("news-card__tool btn i-ph:arrow-counter-clockwise-duotone", isFetching && "animate-spin i-ph:circle-dashed-duotone op-60")}
+              onClick={() => {
+                if (!isFetching) refresh(id)
+              }}
             />
             <button
               type="button"
+              title={isFocused ? `取消关注 ${sourceFullName}` : `关注 ${sourceFullName}`}
+              aria-label={isFocused ? `取消关注 ${sourceFullName}` : `关注 ${sourceFullName}`}
+              aria-pressed={isFocused}
               className={$("news-card__tool btn", isFocused ? "i-ph:star-fill" : "i-ph:star-duotone")}
               onClick={toggleFocus}
             />
@@ -147,6 +167,8 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
             {setHandleRef && (
               <div
                 ref={setHandleRef}
+                aria-hidden="true"
+                title={`拖动排序 ${sourceFullName}`}
                 className={$("news-card__tool btn", "i-ph:dots-six-vertical-duotone", "cursor-grab")}
               />
             )}
@@ -157,25 +179,66 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
       <OverlayScrollbar
         className={$([
           "news-card__panel h-full p-2 overflow-y-auto rounded-[14px]",
-          isFetching && `animate-pulse`,
+          isFetching && hasItems && "animate-pulse",
         ])}
         options={{
           overflow: { x: "hidden" },
         }}
         defer
       >
-        <div className={$("transition-opacity-500", isFetching && "op-20")}>
-          {!!data?.items?.length && (sources[id].type === "hottest" ? <NewsListHot items={data.items} sourceId={id} /> : <NewsListTimeLine items={data.items} sourceId={id} />)}
-        </div>
+        {isPending && !hasItems
+          ? (
+              <NewsCardSkeleton />
+            )
+          : !hasItems
+              ? (
+                  <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 px-4 text-center text-sm text-neutral-500">
+                    <span className={$(isError ? "i-ph:warning-circle-duotone text-amber-500" : "i-ph:newspaper-clipping-duotone", "text-3xl op-75")} aria-hidden="true" />
+                    <p>{isError ? "暂无法获取该来源数据" : "当前暂无可展示内容"}</p>
+                    <button
+                      type="button"
+                      className="rounded-lg border border-neutral-300/80 px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                      onClick={() => {
+                        if (!isFetching) refetch()
+                      }}
+                    >
+                      重新获取
+                    </button>
+                  </div>
+                )
+              : (
+                  <div className={$("transition-opacity-500", isFetching && "op-20")}>
+                    {source.type === "hottest"
+                      ? <NewsListHot items={data!.items} sourceId={id} />
+                      : <NewsListTimeLine items={data!.items} sourceId={id} />}
+                  </div>
+                )}
       </OverlayScrollbar>
     </>
   )
 }
 
-function UpdatedTime({ isError, updatedTime }: { updatedTime: any, isError: boolean }) {
+function NewsCardSkeleton() {
+  return (
+    <div className="flex flex-col gap-3 p-1" aria-hidden="true">
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <div className="h-6 w-6 shrink-0 rounded-[10px] bg-neutral-200/70 dark:bg-neutral-800 animate-pulse" />
+          <div className="h-4 flex-1 rounded bg-neutral-200/70 dark:bg-neutral-800 animate-pulse" style={{ width: `${88 - (i % 3) * 14}%` }} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function UpdatedTime({ isError, status, updatedTime }: { isError: boolean, status?: SourceResponse["status"], updatedTime: any }) {
   const relativeTime = useRelativeTime(updatedTime ?? "")
-  if (relativeTime) return `${relativeTime}更新`
+  const ts = typeof updatedTime === "number" ? updatedTime : Number(updatedTime)
+  const isStaleCache = status === "cache" && Number.isFinite(ts) && ts > 0 && Date.now() - ts > 2 * 60 * 60 * 1000
+  if (isError && relativeTime) return `刷新失败 · ${relativeTime}更新`
   if (isError) return "获取失败"
+  if (isStaleCache && relativeTime) return `缓存 · ${relativeTime}更新`
+  if (relativeTime) return `${relativeTime}更新`
   return "加载中..."
 }
 
@@ -194,9 +257,9 @@ function DiffNumber({ diff }: { diff: number }) {
       {shown && (
         <motion.span
           initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 0.5, y: -7 }}
+          animate={{ opacity: 0.75, y: -7 }}
           exit={{ opacity: 0, y: -15 }}
-          className={$("absolute left-0 text-xs", diff < 0 ? "text-green" : "text-red")}
+          className={$("absolute left-0 text-xs font-medium pointer-events-none", diff < 0 ? "trend-down" : "trend-up")}
         >
           {diff > 0 ? `+${diff}` : diff}
         </motion.span>
@@ -233,29 +296,31 @@ function NewsListHot({ items, sourceId }: { items: NewsItem[], sourceId: SourceI
   return (
     <ol className="flex flex-col gap-2">
       {items?.map((item, i) => (
-        <a
-          href={toAppUrl(item.url, sourceId)}
-          target="_blank"
-          key={item.id}
-          title={item.extra?.hover}
-          className={$(
-            "news-card__item flex gap-2 items-center items-stretch relative cursor-pointer [&_*]:cursor-pointer transition-all",
-            "rounded-[12px] pr-1 visited:(text-neutral-400)",
-          )}
-        >
-          <span className={$("news-card__rank min-w-6 flex justify-center items-center rounded-[10px] text-sm", i < 3 && "news-card__rank--top")}>
-            {i + 1}
-          </span>
-          {!!item.extra?.diff && <DiffNumber diff={item.extra.diff} />}
-          <span className="self-start line-height-none">
-            <span className="mr-2 text-base">
-              {item.title}
+        <li key={item.id}>
+          <a
+            href={toAppUrl(item.url, sourceId)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={item.extra?.hover}
+            className={$(
+              "news-card__item flex gap-2 items-stretch relative",
+              "rounded-[12px] pr-1 visited:(text-neutral-400)",
+            )}
+          >
+            <span className={$("news-card__rank min-w-6 flex justify-center items-center rounded-[10px] text-sm", i < 3 && "news-card__rank--top")}>
+              {i + 1}
             </span>
-            <span className="text-xs text-neutral-400/80 truncate align-middle">
-              <ExtraInfo item={item} />
+            {!!item.extra?.diff && <DiffNumber diff={item.extra.diff} />}
+            <span className="self-start line-height-none">
+              <span className="mr-2 text-base news-card__title">
+                {item.title}
+              </span>
+              <span className="text-xs text-neutral-400/80 truncate align-middle">
+                <ExtraInfo item={item} />
+              </span>
             </span>
-          </span>
-        </a>
+          </a>
+        </li>
       ))}
     </ol>
   )
@@ -267,7 +332,7 @@ function NewsListTimeLine({ items, sourceId }: { items: NewsItem[], sourceId: So
       {items?.map(item => (
         <li key={`${item.id}-${item.pubDate || item?.extra?.date || ""}`} className="flex flex-col">
           <span className="flex items-center gap-1 text-neutral-400/50 ml--1px">
-            <span className="">-</span>
+            <span className="" aria-hidden="true">-</span>
             <span className="text-xs text-neutral-400/80">
               {(item.pubDate || item?.extra?.date) && <NewsUpdatedTime date={(item.pubDate || item?.extra?.date)!} />}
             </span>
@@ -277,8 +342,7 @@ function NewsListTimeLine({ items, sourceId }: { items: NewsItem[], sourceId: So
           </span>
           <a
             className={$(
-              "news-card__item ml-2 px-1 rounded-md visited:(text-neutral-400/80)",
-              "cursor-pointer [&_*]:cursor-pointer transition-all",
+              "news-card__item news-card__title ml-2 px-1 rounded-md visited:(text-neutral-400/80)",
             )}
             href={toAppUrl(item.url, sourceId)}
             title={item.extra?.hover}

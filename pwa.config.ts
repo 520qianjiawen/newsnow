@@ -6,9 +6,12 @@ const pwaOption: Partial<VitePWAOptions> = {
   includeAssets: ["icon.svg", "apple-touch-icon.png"],
   filename: "swx.js",
   manifest: {
+    id: "/",
     name: "NewsNow",
     short_name: "NewsNow",
-    description: "Elegant reading of real-time and hottest news",
+    description: "全球实时热搜新闻排行，汇聚各大平台实时热点，提供快速高效的阅读体验。",
+    lang: "zh-CN",
+    background_color: "#F8F8FA",
     theme_color: "#F8F8FA",
     icons: [
       {

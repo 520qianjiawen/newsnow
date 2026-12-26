@@ -64,7 +64,10 @@ function getHotRankId(rootQuery: Record<string, any>) {
 
 export default defineSource(async () => {
   // 获取快手首页HTML
-  const html = await myFetch("https://www.kuaishou.com/?isHome=1")
+  const html = await myFetch("https://www.kuaishou.com/?isHome=1", {
+    timeout: 7000,
+    retry: 1,
+  })
   if (typeof html !== "string") throw new Error("快手首页返回格式异常")
 
   // 提取 window.__APOLLO_STATE__ 中的数据

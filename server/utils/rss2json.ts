@@ -1,10 +1,24 @@
 import { XMLParser } from "fast-xml-parser"
 import type { RSSInfo } from "../types"
 
-export async function rss2json(url: string): Promise<RSSInfo | undefined> {
+function toText(value: unknown): string {
+  if (value === null || value === undefined) return ""
+  if (typeof value === "string") return value
+  if (typeof value === "number" || typeof value === "boolean") return String(value)
+  if (typeof value === "object" && "$text" in value) {
+    const inner = (value as { $text?: unknown }).$text
+    return inner === null || inner === undefined ? "" : String(inner)
+  }
+  return ""
+}
+
+export async function rss2json(url: string, fetchOptions?: { timeout?: number, retry?: number }): Promise<RSSInfo | undefined> {
   if (!/^https?:\/\/[^\s$.?#].\S*/i.test(url)) return
 
-  const data = await myFetch(url, { responseType: "text" })
+  const data = await myFetch(url, {
+    responseType: "text",
+    ...fetchOptions,
+  })
 
   const xml = new XMLParser({
     attributeNamePrefix: "",
@@ -16,6 +30,7 @@ export async function rss2json(url: string): Promise<RSSInfo | undefined> {
 
   let channel = result.rss && result.rss.channel ? result.rss.channel : result.feed
   if (Array.isArray(channel)) channel = channel[0]
+  if (!channel) return
 
   const rss = {
     title: channel.title ?? "",
@@ -34,20 +49,20 @@ export async function rss2json(url: string): Promise<RSSInfo | undefined> {
     const val = items[i]
     const media = {}
 
+    const rawLink = Array.isArray(val.link)
+      ? val.link.find((l: { href?: string }) => l?.href)?.href
+      : (val.link && val.link.href ? val.link.href : val.link)
+
     const obj = {
-      id: val.guid && val.guid.$text ? val.guid.$text : val.id,
-      title: val.title && val.title.$text ? val.title.$text : val.title,
-      description: (val.summary && val.summary.$text ? val.summary.$text : val.summary)
-        || val.description
-        || (val.content && val.content.$text ? val.content.$text : undefined),
-      link: Array.isArray(val.link)
-        ? val.link.find((l: { href?: string }) => l?.href)?.href
-        : (val.link && val.link.href ? val.link.href : val.link),
-      author: val.author && val.author.name ? val.author.name : val["dc:creator"],
-      source: val.source && val.source.$text ? val.source.$text : (typeof val.source === "string" ? val.source : ""),
+      id: toText(val.guid) || toText(val.id),
+      title: toText(val.title),
+      description: toText(val.summary) || toText(val.description) || toText(val.content),
+      link: toText(rawLink),
+      author: toText(val.author?.name ?? val["dc:creator"]),
+      source: toText(val.source),
       created: val.updated ?? val.pubDate ?? val.created,
       category: val.category || [],
-      content: val.content && val.content.$text ? val.content.$text : val["content:encoded"],
+      content: toText(val.content) || toText(val["content:encoded"]),
       enclosures: val.enclosure ? (Array.isArray(val.enclosure) ? val.enclosure : [val.enclosure]) : [],
     };
 

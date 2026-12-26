@@ -13,6 +13,7 @@ export function NavBar() {
           to="/c/$column"
           params={{ column: columnId }}
           data-google-vignette="false"
+          aria-current={currentId === columnId ? "page" : undefined}
           className={$(
             "main-navigation__link",
             currentId === columnId && "main-navigation__link--active",

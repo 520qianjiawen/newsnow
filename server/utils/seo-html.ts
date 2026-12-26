@@ -35,14 +35,22 @@ export function buildNotFoundHtml() {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <meta name="theme-color" content="#F8F8FA" />
   <title>页面不存在 | ${escapeHtml(SITE_NAME)}</title>
   <meta name="robots" content="noindex, follow" />
   <link rel="canonical" href="${escapeHtml(SITE_ORIGIN)}/" />
 </head>
 <body>
-  <h1>页面不存在</h1>
-  <p>你访问的页面没有找到。</p>
-  <p><a href="/">返回首页</a></p>
+  <header>
+    <p><a href="/">${escapeHtml(SITE_NAME)}</a></p>
+    ${navHtml()}
+  </header>
+  <main>
+    <h1>页面不存在</h1>
+    <p>你访问的页面没有找到。</p>
+    <p><a href="/">返回首页</a></p>
+  </main>
 </body>
 </html>`
 }
@@ -118,6 +126,9 @@ export async function buildColumnHtml(id: FixedColumnID) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+  <meta name="theme-color" content="#F8F8FA" />
   <title>${escapeHtml(seo.title)}</title>
   <meta name="description" content="${escapeHtml(seo.description)}" />
   <meta name="robots" content="index, follow" />
@@ -130,10 +141,14 @@ export async function buildColumnHtml(id: FixedColumnID) {
   <meta property="og:title" content="${escapeHtml(seo.title)}" />
   <meta property="og:description" content="${escapeHtml(seo.description)}" />
   <meta property="og:image" content="${escapeHtml(OG_IMAGE)}" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="840" />
+  <meta property="og:image:alt" content="${escapeHtml(seo.title)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(seo.title)}" />
   <meta name="twitter:description" content="${escapeHtml(seo.description)}" />
   <meta name="twitter:image" content="${escapeHtml(OG_IMAGE)}" />
+  <meta name="twitter:image:alt" content="${escapeHtml(seo.title)}" />
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll("<", "\\u003c")}</script>
 </head>
 <body>
